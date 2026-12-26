@@ -1,0 +1,12 @@
+# Redis for temporary data only (text of opened attachments, 30 minutes).
+# Start: docker compose up -d      Stop: docker compose down
+services:
+  redis:
+    image: redis:8-alpine
+    container_name: hrms-agent-redis
+    restart: unless-stopped
+    ports: ["127.0.0.1:6379:6379"]  # this computer only
+    # Nothing is written to disk. If memory fills up, the entries closest to expiry go first.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "100mb",
+              "--maxmemory-policy", "volatile-ttl", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}"]
+    tmpfs: [/data]
